@@ -21,7 +21,7 @@ export default function LoginPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Login failed");
-      const token = data.token || data.accessToken || data.jwt;
+      const token = data.access_token || data.token || data.accessToken || data.jwt;
       if (!token) throw new Error("The login response did not include a token");
       window.localStorage.setItem("token", token);
       navigate("/");

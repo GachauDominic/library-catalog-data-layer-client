@@ -22,7 +22,7 @@ export default function RegisterPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Registration failed");
-      const token = data.token || data.accessToken || data.jwt;
+      const token = data.access_token || data.token || data.accessToken || data.jwt;
       if (token) window.localStorage.setItem("token", token);
       navigate(token ? "/" : "/login");
     } catch (requestError) {

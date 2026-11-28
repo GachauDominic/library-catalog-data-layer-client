@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { API_URL } from "../api";
+import { API_URL, apiRequest } from "../api";
 import type { Book } from "../types";
 import { useReadingList } from "../context/ReadingListContext";
 
@@ -18,6 +18,9 @@ export default function BookDetail() {
   };
   const { id = "" } = useParams();
   const [state, setState] = useState<BookDetailState>({ status: "loading" });
+  const [borrowLoading, setBorrowLoading] = useState(false);
+  const [borrowMessage, setBorrowMessage] = useState("");
+  const [borrowError, setBorrowError] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -97,6 +100,26 @@ export default function BookDetail() {
   const inReadingList = readingList.some(
     (item) => String(item.id) === String(book.id),
   );
+
+  async function requestBorrow() {
+    setBorrowMessage("");
+    setBorrowError(false);
+    setBorrowLoading(true);
+    try {
+      await apiRequest("/borrow-requests", {
+        method: "POST",
+        body: JSON.stringify({ bookId: book.id }),
+      });
+      setBorrowMessage("Borrow request sent to the library.");
+    } catch (error) {
+      setBorrowError(true);
+      setBorrowMessage(
+        error instanceof Error ? error.message : "Could not send borrow request.",
+      );
+    } finally {
+      setBorrowLoading(false);
+    }
+  }
 
   return (
     <section className="px-0 pb-[100px] pt-[30px]">
@@ -202,6 +225,24 @@ export default function BookDetail() {
             >
               {inReadingList ? "Remove from reading list" : "Add to reading list"}
             </button>
+            {inReadingList &&
+              (window.localStorage.getItem("token") ? (
+                <button
+                  type="button"
+                  onClick={requestBorrow}
+                  disabled={borrowLoading}
+                  className="border border-library-green bg-library-green px-[16px] py-[13px] text-[15px] text-white disabled:cursor-wait disabled:opacity-60 dark:text-[#191f1b]"
+                >
+                  {borrowLoading ? "Sending..." : "Request to borrow"}
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="border border-library-green px-[16px] py-[13px] text-[15px] text-library-green no-underline"
+                >
+                  Sign in to request
+                </Link>
+              ))}
             <Link
               to="/"
               className="inline-flex items-center gap-[26px] bg-library-green px-[16px] py-[13px] text-[15px] text-white no-underline dark:text-[#191f1b]"
@@ -209,6 +250,14 @@ export default function BookDetail() {
               Keep exploring <span className="text-[#dcb18b]">↗</span>
             </Link>
           </div>
+          {borrowMessage && (
+            <p
+              className={`mt-3 text-[14px] ${borrowError ? "text-[#9b5036]" : "text-library-green"}`}
+              role={borrowError ? "alert" : "status"}
+            >
+              {borrowMessage}
+            </p>
+          )}
         </div>
       </div>
     </section>

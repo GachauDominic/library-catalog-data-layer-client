@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { useReadingList } from "../context/ReadingListContext";
+import { getTokenRole } from "../auth";
 
 export default function Navbar({ isDark, onToggleTheme }) {
   const { readingList } = useReadingList();
+  const isLibrarian = getTokenRole() === "LIBRARIAN";
 
   return (
     <header className="flex h-[70px] items-center justify-between border-b border-library-line sm:h-[86px]">
@@ -20,6 +22,7 @@ export default function Navbar({ isDark, onToggleTheme }) {
         <Link className="text-library-ink no-underline" to="/reading-list">
           Reading list ({readingList.length})
         </Link>
+        {isLibrarian && <Link className="text-library-ink no-underline" to="/admin">Admin</Link>}
       </nav>
       <button
         className="inline-flex items-center gap-2 border border-library-line bg-transparent px-2.5 py-2 text-[12px] text-library-ink"
